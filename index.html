@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#101114" />
+  <title>IRON OATH — Arena of Ash</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root{--gold:#e5ad5c;--paper:#e9e4d7;--muted:#a59f92;--red:#bd4740;--ink:#111214}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101114;color:var(--paper);font-family:'DM Mono',monospace}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+    #grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+    #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(4,5,8,.64) 100%)}
+    .hud{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s}.hud.active{opacity:1}
+    .topbar{position:absolute;top:24px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{font:800 21px 'Barlow Condensed',sans-serif;letter-spacing:.15em;color:#e3ddcf}.brand span{color:var(--gold)}.eyebrow{font-size:9px;letter-spacing:.2em;color:#928c80;margin-top:3px}
+    .round{font-size:10px;letter-spacing:.14em;color:#d0c7b5;text-align:right}.round b{font:800 16px 'Barlow Condensed';color:var(--gold);letter-spacing:.1em;display:block;margin-bottom:3px}
+    .bars{position:absolute;left:28px;bottom:30px;width:210px}.bar-label{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.12em;color:#c6beae;margin-bottom:7px}.bar-track{height:5px;background:#28282a;border:1px solid #47413a;margin-bottom:10px}.bar-fill{height:100%;background:linear-gradient(90deg,#a63c36,#e27b4f);width:100%;transition:width .25s}.bar-fill.enemy{background:linear-gradient(90deg,#9c302e,#db6752)}
+    .weapon{position:absolute;right:28px;bottom:31px;text-align:right}.weapon .name{font:800 27px 'Barlow Condensed';letter-spacing:.12em;color:#eee8dd}.weapon .sub{font-size:9px;color:#a49c8b;letter-spacing:.15em;margin-top:2px}.weapon-icon{font-size:22px;color:var(--gold);margin-bottom:5px}
+    .crosshair{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);opacity:.84}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#e8dfcc;box-shadow:0 0 5px #000}.crosshair:before{width:1px;height:12px;left:6.5px;top:1px}.crosshair:after{height:1px;width:12px;left:1px;top:6.5px}.crosshair.hot:before,.crosshair.hot:after{background:#ffbf69}
+    #prompt{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-size:10px;letter-spacing:.13em;color:#f1dfbf;text-shadow:0 1px 5px #000;background:#171719bb;padding:9px 13px;border:1px solid #80673e;opacity:0;transition:opacity .15s;white-space:nowrap}#prompt.show{opacity:1}#prompt strong{color:var(--gold)}
+    #toast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font:800 clamp(28px,5vw,54px) 'Barlow Condensed';letter-spacing:.16em;color:#f1d09a;text-shadow:0 2px 24px #000;white-space:nowrap;opacity:0;transition:opacity .25s}#toast.show{opacity:1}
+    #hitflash{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse,transparent 38%,rgba(180,35,29,.46));opacity:0;transition:opacity .18s}#hitflash.show{opacity:1}
+    .reticle-ring{position:absolute;top:50%;left:50%;width:31px;height:31px;border:1px solid #e2b87055;border-radius:50%;transform:translate(-50%,-50%);opacity:.35}
+    #title-screen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(8,9,11,.86),rgba(8,9,11,.36) 70%,rgba(8,9,11,.52));transition:opacity .6s,visibility .6s}
+    #title-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}.title-content{width:min(980px,90vw);padding:4vh 4vw;position:relative}.title-content:before{content:'';position:absolute;left:0;top:5vh;bottom:5vh;width:2px;background:linear-gradient(transparent,var(--gold),transparent)}
+    .kicker{color:var(--gold);font-size:10px;letter-spacing:.32em;margin-bottom:19px}.title{font:900 clamp(55px,10vw,118px)/.79 'Barlow Condensed',sans-serif;letter-spacing:.012em;margin:0;color:#e9e3d6;text-shadow:0 4px 28px #000}.title em{font-style:normal;color:var(--gold)}.subtitle{font-size:10px;letter-spacing:.21em;color:#aaa395;margin:24px 0 28px;max-width:500px;line-height:1.9}
+    .rule{height:1px;width:min(460px,100%);background:linear-gradient(90deg,#ad8b52,transparent);margin:24px 0}.control-grid{display:grid;grid-template-columns:repeat(3,minmax(115px,155px));gap:10px 24px;color:#aaa496;font-size:9px;letter-spacing:.08em}.control-grid span{color:#e5ddcd;border:1px solid #77705d;padding:3px 6px;margin-right:8px;font-size:9px}.enter{margin-top:32px;display:inline-flex;align-items:center;gap:15px;color:#211b13;background:var(--gold);border:0;padding:14px 21px;font:800 16px 'Barlow Condensed';letter-spacing:.18em;cursor:pointer;box-shadow:0 6px 26px #0008;transition:transform .15s,background .15s}.enter:hover{transform:translateY(-2px);background:#f1c47d}.enter small{font:10px 'DM Mono';letter-spacing:.08em}.note{font-size:9px;letter-spacing:.13em;color:#777165;margin-top:18px}
+    #pause-screen{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:#090a0bd9;text-align:center}#pause-screen.show{display:flex}.pause-card h2{font:800 48px 'Barlow Condensed';letter-spacing:.13em;color:var(--gold);margin:0 0 10px}.pause-card p{color:#aaa;font-size:10px;letter-spacing:.15em}
+    #mobile-controls{display:none;position:fixed;z-index:4;inset:auto 0 15px;padding:0 16px;justify-content:space-between;align-items:flex-end;pointer-events:none}.mobile-cluster{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}.m-btn{width:56px;height:56px;border:1px solid #c9a66099;border-radius:50%;background:#151412bb;color:#f0dfc0;font:700 10px 'DM Mono';letter-spacing:.05em;touch-action:none}.m-btn.attack{width:68px;height:68px;background:#7d342cbb;color:#ffe9cd}.m-btn:active{background:#d39d4c;color:#17130d}.stick{width:112px;height:112px;border-radius:50%;background:#17171977;border:1px solid #ccc5b533;position:relative;touch-action:none;pointer-events:auto}.stick:after{content:'';position:absolute;width:38px;height:38px;border-radius:50%;background:#c9b9915c;border:1px solid #ddd2b333;left:50%;top:50%;transform:translate(-50%,-50%)}
+    @media(max-width:700px){.topbar{top:14px;left:15px;right:15px}.brand{font-size:16px}.bars{left:15px;bottom:160px;width:150px}.weapon{right:15px;bottom:160px}.weapon .name{font-size:22px}.weapon .sub{font-size:8px}.round{font-size:8px}.round b{font-size:13px}.control-grid{grid-template-columns:repeat(2,minmax(105px,1fr));gap:9px 8px}.title-content{padding:3vh 5vw}.subtitle{font-size:9px;margin:17px 0}.note{font-size:8px}#mobile-controls{display:flex}.title{font-size:clamp(54px,16vw,86px)}}
+  </style>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <div id="game"></div><div id="grain"></div><div id="vignette"></div><div id="hitflash"></div>
+  <div class="hud" id="hud">
+    <div class="topbar"><div><div class="brand">IRON <span>OATH</span></div><div class="eyebrow">ARENA OF ASH · DUEL 01</div></div><div class="round"><b id="enemy-state">THE BLACKGUARD</b>OPPONENT · <span id="enemy-status">ADVANCING</span></div></div>
+    <div class="bars"><div class="bar-label"><span>VITALITY</span><span id="hp-text">100</span></div><div class="bar-track"><div id="hp-bar" class="bar-fill"></div></div><div class="bar-label"><span>OPPONENT</span><span id="enemy-hp-text">100</span></div><div class="bar-track"><div id="enemy-hp-bar" class="bar-fill enemy"></div></div></div>
+    <div class="weapon"><div class="weapon-icon" id="weapon-icon">✣</div><div class="name" id="weapon-name">BARE HANDS</div><div class="sub" id="weapon-sub">NO WEAPON · FIND ONE</div></div>
+    <div class="crosshair" id="crosshair"><div class="reticle-ring"></div></div><div id="prompt"></div><div id="toast"></div>
+  </div>
+  <div id="title-screen"><div class="title-content"><div class="kicker">⚔ &nbsp; A DUEL TO THE LAST</div><h1 class="title">IRON<br><em>OATH.</em></h1><p class="subtitle">The old arena is hungry. Take what the fallen left behind.<br>Break the Blackguard. Make the stones remember.</p><div class="rule"></div><div class="control-grid"><div><span>W A S D</span> MOVE</div><div><span>MOUSE</span> LOOK</div><div><span>CLICK</span> ATTACK</div><div><span>E</span> GRAB / PICK UP</div><div><span>SPACE</span> JUMP</div><div><span>F / Q</span> KICK / FINISHER</div></div><button class="enter" id="start-button">ENTER THE ARENA <small>↗</small></button><div class="note">STYLIZED COMBAT · NO GRAPHIC DETAIL &nbsp; / &nbsp; ESC TO PAUSE</div></div></div>
+  <div id="pause-screen"><div class="pause-card"><h2>DUEL SUSPENDED</h2><p>CLICK TO RETURN TO THE ARENA</p></div></div>
+  <div id="mobile-controls"><div class="stick" id="stick"></div><div class="mobile-cluster"><button class="m-btn" data-action="grab">GRAB</button><button class="m-btn" data-action="jump">JUMP</button><button class="m-btn" data-action="kick">KICK</button><button class="m-btn attack" data-action="attack">STRIKE</button></div></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
